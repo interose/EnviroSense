@@ -39,14 +39,34 @@ class HeatingSystemRepository extends ServiceEntityRepository
     /**
      * @throws Exception
      */
-    public function insert(string $name, string $value)
+    public function insert(string $name, string $value): void
     {
-        $conn = $this->getEntityManager()->getConnection();
-        $sql = 'INSERT INTO heating_system (name, value, ts) VALUES (:name, :value, NOW())';
+        $this->insertMany([$name => $value]);
+    }
 
-        $conn->executeStatement($sql, [
-            'name' => $name,
-            'value' => $value,
-        ]);
+    /**
+     * Inserts several name/value pairs in a single statement, so all rows share the same timestamp.
+     *
+     * @param array<string, string> $values
+     *
+     * @throws Exception
+     */
+    public function insertMany(array $values): void
+    {
+        if ([] === $values) {
+            return;
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach ($values as $name => $value) {
+            $placeholders[] = '(?, ?, NOW())';
+            $params[] = (string) $name;
+            $params[] = (string) $value;
+        }
+
+        $sql = 'INSERT INTO heating_system (name, value, ts) VALUES '.implode(', ', $placeholders);
+
+        $this->getEntityManager()->getConnection()->executeStatement($sql, $params);
     }
 }

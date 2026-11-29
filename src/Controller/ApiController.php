@@ -202,14 +202,23 @@ class ApiController extends AbstractController
                 throw new \Exception(sprintf('Could not decode content! Content was %s', $request->getContent()));
             }
 
-            if (1 !== count($content)) {
-                throw new \Exception('Invalid amount of input params!');
+            if (!is_array($content) || [] === $content || array_is_list($content)) {
+                throw new \Exception(sprintf('Expected a non-empty JSON object of name/value pairs! Content was %s', $request->getContent()));
             }
 
-            $key = array_key_first($content);
-            $value = $content[$key] ?? '';
+            $values = [];
+            foreach ($content as $name => $value) {
+                $name = (string) $name;
+                if ('' === $name || mb_strlen($name) > 100) {
+                    throw new \Exception(sprintf('Invalid name "%s"!', $name));
+                }
+                if (!is_scalar($value) && !is_null($value)) {
+                    throw new \Exception(sprintf('Invalid value for "%s"; only scalar values are allowed!', $name));
+                }
+                $values[$name] = is_bool($value) ? (string) (int) $value : (string) $value;
+            }
 
-            $repository->insert($key, (string) $value);
+            $repository->insertMany($values);
 
         } catch (\Exception $e) {
             $logger->error($e->getMessage());
