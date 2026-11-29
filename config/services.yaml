@@ -4,6 +4,12 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Battery-powered sensors (voltage in payload "v"). Thresholds in volts:
+    #   warn/critical: smoothed voltage below this raises the status
+    #   cutoff: voltage at which the sensor stops working, used for the "days left" prediction
+    app.battery_sensors:
+        '84:0D:8E:AC:1B:55': { warn: 3.33, critical: 3.15, cutoff: 2.90 }   # laundry: knee at ~3.33V, dead ~4 days later
+        '84:0D:8E:AC:10:9A': { warn: 3.23, critical: 3.21, cutoff: 3.20 }   # office: stops reporting at ~3.20V
 
 services:
     # default configuration for services in *this* file

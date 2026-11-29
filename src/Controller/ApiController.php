@@ -13,6 +13,7 @@ use App\Entity\Power\Hourly as PowerHourly;
 use App\Entity\Sensor;
 use App\Entity\Solar\Daily as SolarDaily;
 use App\Entity\Solar\Hourly as SolarHourly;
+use App\EventListener\SensorBatteryListener;
 use App\Lib\AnkerDailyDto;
 use App\Lib\AnkerHourlyDto;
 use App\Lib\SmlParser;
@@ -154,6 +155,7 @@ class ApiController extends AbstractController
             unset($content['m']);
 
             $em->getRepository(Sensor::class)->update($mac, $content);
+            $request->attributes->set(SensorBatteryListener::REQUEST_ATTRIBUTE, $mac);
         } catch (\Exception $e) {
             $logger->error($e->getMessage());
 
