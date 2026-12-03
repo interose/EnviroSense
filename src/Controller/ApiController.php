@@ -63,9 +63,9 @@ class ApiController extends AbstractController
                 $obis = $value['OBIS'] ?? '';
 
                 if ('1-0:1.8.0*255' === $obis) {
-                    $repoDaily->update($value['value'], (int) log10($value['scaler']));
+                    $repoDaily->update($value['value'], self::scalerToExponent($value['scaler']));
                 } elseif ('1-0:16.7.0*255' === $obis) {
-                    $repoHourly->update($value['value'], (int) log10($value['scaler']));
+                    $repoHourly->update($value['value'], self::scalerToExponent($value['scaler']));
                 }
             }
 
@@ -78,6 +78,15 @@ class ApiController extends AbstractController
         }
 
         return new Response(null, Response::HTTP_OK);
+    }
+
+    /**
+     * The SML parser returns the scaler as a power of ten (e.g. 0.1), but leaves
+     * it at 0 when the raw exponent is 0 or missing; both mean 10^0.
+     */
+    private static function scalerToExponent(int|float|null $scaler): int
+    {
+        return $scaler > 0 ? (int) round(log10($scaler)) : 0;
     }
 
     #[Route('/pv/add', name: 'pv_add', methods: ['POST'])]

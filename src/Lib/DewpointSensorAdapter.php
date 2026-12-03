@@ -44,7 +44,13 @@ class DewpointSensorAdapter
 
         // series is ordered ASC - so grab the last one
         $current = end($series);
-        $current['ts'] = TimeToHumanReadable::generate($current['ts'] ?? null);
+        if (false === $current) {
+            // no readings in the requested period: show empty values instead of failing
+            $current = array_fill_keys(['outsideTemperature', 'outsideHumidity', 'outsideDewPoint', 'insideTemperature', 'insideHumidity', 'insideDewPoint', 'ventilation'], null);
+            $current['ts'] = 'no data';
+        } else {
+            $current['ts'] = TimeToHumanReadable::generate($current['ts']);
+        }
         $this->current = $current;
     }
 }
