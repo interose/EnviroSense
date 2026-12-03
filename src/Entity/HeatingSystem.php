@@ -18,8 +18,8 @@ class HeatingSystem
     private ?string $value = null;
 
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $ts = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $ts = null;
 
     public function getName(): ?string
     {
@@ -45,12 +45,12 @@ class HeatingSystem
         return $this;
     }
 
-    public function getTs(): ?\DateTimeInterface
+    public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }
 
-    public function setTs(\DateTimeInterface $ts): static
+    public function setTs(\DateTimeImmutable $ts): static
     {
         $this->ts = $ts;
 

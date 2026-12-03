@@ -65,6 +65,21 @@ class UiSmokeTest extends WebTestCase
     }
 
     /**
+     * Exactly the navigation item of the current page is highlighted.
+     *
+     * @dataProvider pages
+     */
+    public function testNavigationHighlightsCurrentPage(string $uri): void
+    {
+        $client = $this->loggedInClient();
+        $crawler = $client->request('GET', $uri);
+
+        $active = $crawler->filter('nav li.nav-item.active a.nav-link');
+        $this->assertCount(1, $active);
+        $this->assertSame($uri, parse_url($active->attr('href'), PHP_URL_PATH));
+    }
+
+    /**
      * @dataProvider liveDataEndpoints
      */
     public function testLiveDataEndpointReturnsJson(string $uri): void

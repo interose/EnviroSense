@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 class Hourly
 {
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, unique: true)]
-    private ?\DateTimeInterface $ts = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, unique: true)]
+    private ?\DateTimeImmutable $ts = null;
 
     #[ORM\Column(length: 10)]
     private ?string $powerUnit = null;
@@ -37,7 +37,7 @@ class Hourly
     #[ORM\Column]
     private ?int $chargingPower = null;
 
-    public function getTs(): ?\DateTimeInterface
+    public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }

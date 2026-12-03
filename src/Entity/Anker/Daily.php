@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 class Daily
 {
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATE_MUTABLE, unique: true)]
-    private ?\DateTimeInterface $date = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, unique: true)]
+    private ?\DateTimeImmutable $date = null;
 
     #[ORM\Column]
     private ?int $batteryDischarge = null;
@@ -46,7 +46,7 @@ class Daily
     #[ORM\Column(options: ['default' => 0])]
     private int $gridToBattery = 0;
 
-    public function getDate(): ?\DateTimeInterface
+    public function getDate(): ?\DateTimeImmutable
     {
         return $this->date;
     }

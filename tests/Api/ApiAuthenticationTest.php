@@ -35,7 +35,7 @@ class ApiAuthenticationTest extends ApiTestCase
 
         $token = (new ApiToken($user))
             ->setToken('expired-test-token')
-            ->setExpiresAt(new \DateTime('-1 day'));
+            ->setExpiresAt(new \DateTimeImmutable('-1 day'));
         $em->persist($token);
         $em->flush();
 

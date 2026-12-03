@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 class Daily
 {
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATE_MUTABLE, unique: true)]
-    private ?\DateTimeInterface $ts = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, unique: true)]
+    private ?\DateTimeImmutable $ts = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $value = null;
@@ -22,7 +22,7 @@ class Daily
     #[ORM\Column(nullable: true)]
     private ?int $total = null;
 
-    public function getTs(): ?\DateTimeInterface
+    public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }
