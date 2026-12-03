@@ -8,6 +8,11 @@ if (method_exists(Dotenv::class, 'bootEnv')) {
     (new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
 }
 
+if ($_SERVER['APP_DEBUG']) {
+    umask(0000);
+}
+
+// recreate the test database (envirosense_test) with schema and fixtures before every run
 $env = 'test';
 
 passthru(
