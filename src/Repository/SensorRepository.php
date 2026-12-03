@@ -69,7 +69,7 @@ SQL;
         $query = $this->createQueryBuilder('p')
             ->andWhere('p.ts > :val')
             ->setParameter('val', $now->format('Y-m-d H:i:s'))
-            ->orderBy('p.ts', 'ASC')
+            ->orderBy('p.ts', \SortDirection::Ascending)
             ->getQuery()
         ;
 
@@ -81,7 +81,7 @@ SQL;
         $query = $this->createQueryBuilder('s')
             ->andWhere('s.mac = :mac')
             ->setParameter('mac', Sensor::DEWPOINT_SENSOR_MAC)
-            ->orderBy('s.ts', 'DESC')
+            ->orderBy('s.ts', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery();
 
@@ -98,7 +98,7 @@ SQL;
             ->setParameter('val', $now->format('Y-m-d H:i:s'))
             ->andWhere('p.mac = :mac')
             ->setParameter('mac', Sensor::DEWPOINT_SENSOR_MAC)
-            ->orderBy('p.ts', 'ASC')
+            ->orderBy('p.ts', \SortDirection::Ascending)
             ->getQuery()
         ;
 
