@@ -37,6 +37,15 @@ class Daily
     #[ORM\Column]
     private ?int $solarPercentage = null;
 
+    #[ORM\Column(options: ['default' => 0])]
+    private int $solarToHome = 0;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $batteryToHome = 0;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $gridToBattery = 0;
+
     public function getDate(): ?\DateTimeInterface
     {
         return $this->date;
@@ -134,6 +143,42 @@ class Daily
     public function setSolarPercentage(int $solarPercentage): static
     {
         $this->solarPercentage = $solarPercentage;
+
+        return $this;
+    }
+
+    public function getSolarToHome(): int
+    {
+        return $this->solarToHome;
+    }
+
+    public function setSolarToHome(int $solarToHome): static
+    {
+        $this->solarToHome = $solarToHome;
+
+        return $this;
+    }
+
+    public function getBatteryToHome(): int
+    {
+        return $this->batteryToHome;
+    }
+
+    public function setBatteryToHome(int $batteryToHome): static
+    {
+        $this->batteryToHome = $batteryToHome;
+
+        return $this;
+    }
+
+    public function getGridToBattery(): int
+    {
+        return $this->gridToBattery;
+    }
+
+    public function setGridToBattery(int $gridToBattery): static
+    {
+        $this->gridToBattery = $gridToBattery;
 
         return $this;
     }

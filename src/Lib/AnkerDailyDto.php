@@ -14,6 +14,9 @@
          public int $solarToGrid,
          public int $batteryPercentage,
          public int $solarPercentage,
+         public int $solarToHome = 0,
+         public int $batteryToHome = 0,
+         public int $gridToBattery = 0,
      )
      {
      }
@@ -31,7 +34,10 @@
              floatval($content['battery_charge'] ?? 0) * 100,
              floatval($content['solar_to_grid'] ?? 0) * 100,
              floatval($content['battery_percentage'] ?? 0) * 100,
-             floatval($content['solar_percentage'] ?? 0) * 100
+             floatval($content['solar_percentage'] ?? 0) * 100,
+             floatval($content['solar_to_home'] ?? 0) * 100,
+             floatval($content['battery_to_home'] ?? 0) * 100,
+             floatval($content['grid_to_battery'] ?? 0) * 100,
          );
 
          return $obj;

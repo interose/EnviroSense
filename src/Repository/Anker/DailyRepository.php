@@ -25,9 +25,9 @@ class DailyRepository extends ServiceEntityRepository
     {
         $conn = $this->getEntityManager()->getConnection();
         $sql = <<<SQL
-INSERT INTO anker_daily (date, battery_discharge, home_usage, grid_to_home, solar_production, battery_charge, solar_to_grid, battery_percentage, solar_percentage)
-VALUES (:date, :battery_discharge, :home_usage, :grid_to_home, :solar_production, :battery_charge, :solar_to_grid, :battery_percentage, :solar_percentage)
-ON DUPLICATE KEY UPDATE battery_discharge = :battery_discharge, home_usage = :home_usage, grid_to_home = :grid_to_home, solar_production = :solar_production, battery_charge = :battery_charge, solar_to_grid = :solar_to_grid, battery_percentage = :battery_percentage, solar_percentage = :solar_percentage
+INSERT INTO anker_daily (date, battery_discharge, home_usage, grid_to_home, solar_production, battery_charge, solar_to_grid, battery_percentage, solar_percentage, solar_to_home, battery_to_home, grid_to_battery)
+VALUES (:date, :battery_discharge, :home_usage, :grid_to_home, :solar_production, :battery_charge, :solar_to_grid, :battery_percentage, :solar_percentage, :solar_to_home, :battery_to_home, :grid_to_battery)
+ON DUPLICATE KEY UPDATE battery_discharge = :battery_discharge, home_usage = :home_usage, grid_to_home = :grid_to_home, solar_production = :solar_production, battery_charge = :battery_charge, solar_to_grid = :solar_to_grid, battery_percentage = :battery_percentage, solar_percentage = :solar_percentage, solar_to_home = :solar_to_home, battery_to_home = :battery_to_home, grid_to_battery = :grid_to_battery
 SQL;
         $conn->executeStatement($sql, [
             'date' => $obj->ts->format('Y-m-d'),
@@ -39,6 +39,9 @@ SQL;
             'solar_to_grid' => $obj->solarToGrid,
             'battery_percentage' => $obj->batteryPercentage,
             'solar_percentage' => $obj->solarPercentage,
+            'solar_to_home' => $obj->solarToHome,
+            'battery_to_home' => $obj->batteryToHome,
+            'grid_to_battery' => $obj->gridToBattery,
         ]);
     }
 }
