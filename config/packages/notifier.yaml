@@ -2,6 +2,7 @@
 notifier:
     chatter_transports:
     texter_transports:
+        ntfy: '%env(NTFY_DSN)%'
     channel_policy:
         # use chat/slack, chat/telegram, sms/twilio or sms/vonage
         urgent: ['email']
