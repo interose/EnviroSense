@@ -52,6 +52,39 @@ class AnkerDtoTest extends TestCase
         $this->assertSame(0, $dto->gridToBattery);
     }
 
+    /**
+     * Values like 0.29 are 28.999999999999996 after * 100 and must not be truncated to 28.
+     *
+     * @dataProvider floatEdgeCases
+     */
+    public function testDailyValuesAreRoundedNotTruncated(float $input, int $expected): void
+    {
+        $fields = ['battery_discharge', 'home_usage', 'grid_to_home', 'solar_production', 'battery_charge', 'solar_to_grid',
+            'battery_percentage', 'solar_percentage', 'solar_to_home', 'battery_to_home', 'grid_to_battery'];
+
+        $json = AnkerDailyDto::fromJson(json_encode(['date' => '2026-12-03'] + array_fill_keys($fields, $input)));
+        $csv = AnkerDailyDto::fromCsv(['2026-12-03', ...array_fill(0, 9, (string) $input)]);
+
+        foreach (['batteryDischarge', 'homeUsage', 'gridToHome', 'solarProduction', 'batteryCharge', 'solarToGrid',
+            'batteryPercentage', 'solarPercentage', 'solarToHome', 'batteryToHome', 'gridToBattery'] as $property) {
+            $this->assertSame($expected, $json->$property, 'fromJson: '.$property);
+        }
+        foreach (['batteryDischarge', 'homeUsage', 'gridToHome', 'solarProduction', 'batteryCharge', 'solarToGrid',
+            'batteryPercentage', 'solarPercentage'] as $property) {
+            $this->assertSame($expected, $csv->$property, 'fromCsv: '.$property);
+        }
+    }
+
+    public static function floatEdgeCases(): iterable
+    {
+        yield '0.29' => [0.29, 29];
+        yield '0.57' => [0.57, 57];
+        yield '1.1' => [1.1, 110];
+        yield '4.35' => [4.35, 435];
+        yield '9.95' => [9.95, 995];
+        yield '0.005 rounds up' => [0.005, 1];
+    }
+
     public function testHourlyFromJson(): void
     {
         $dto = AnkerHourlyDto::fromJson(json_encode([

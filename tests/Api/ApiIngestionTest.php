@@ -127,6 +127,16 @@ class ApiIngestionTest extends ApiTestCase
         $this->assertEquals(0, $row['grid_to_battery']);
     }
 
+    public function testAnkerDailyStoresRoundedValues(): void
+    {
+        $this->postJson('/api/anker/add/daily', ['date' => '2001-02-05', 'home_usage' => 0.29, 'grid_to_battery' => 0.57]);
+
+        $this->assertResponseIsSuccessful();
+        $row = $this->db()->fetchAssociative("SELECT home_usage, grid_to_battery FROM anker_daily WHERE date = '2001-02-05'");
+        $this->assertEquals(29, $row['home_usage']);
+        $this->assertEquals(57, $row['grid_to_battery']);
+    }
+
     public function testAnkerHourly(): void
     {
         $before = $this->db()->fetchOne('SELECT COUNT(*) FROM anker_hourly');
