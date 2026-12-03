@@ -4,7 +4,7 @@ framework:
         texter_transports:
             ntfy: '%env(NTFY_DSN)%'
         channel_policy:
-            # use chat/slack, chat/telegram, sms/twilio or sms/nexmo
+            # use chat/slack, chat/telegram, sms/twilio or sms/vonage
             urgent: ['email']
             high: ['email']
             medium: ['email']
