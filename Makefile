@@ -94,16 +94,23 @@ clean: ## Clean the cache and logs
 	rm -rf var/tailwind/*
 	rm -rf public/assets
 
+# The deploy opens 3 SSH connections: the server refuses more within a short time (rate limit).
+# rsync --delete also removes old files from public/assets on the server.
+# var/ is excluded, except var/assets: the asset manifest that asset-map:compile writes there.
 .PHONY: deploy
-deploy: ## Deploy the project to the remote server
+deploy: ## Deploy the project to the remote server (stops at the first failing step)
 	@if [ -z "$(REMOTE_USER)" ] || [ -z "$(HOST)" ] || [ -z "$(SSH_PORT)" ]; then \
-  		echo "Please provide REMOTE_USER and HOST as environment variables."; \
-	else \
-  		echo "Deploying $(PROJECT_NAME) to $(HOST)..."; \
-  		$(PHP) bin/console asset-map:compile; \
-  		ssh -p $(SSH_PORT) $(REMOTE_USER)@$(HOST) "if [ -d /var/www/$(PROJECT_NAME)/public/assets ]; then rm -rf /var/www/$(PROJECT_NAME)/public/assets; fi"; \
-  		rsync -e "ssh -p $(SSH_PORT) " --exclude-from "exclude-list" -avzh . $(REMOTE_USER)@$(HOST):/var/www/$(PROJECT_NAME) --delete; \
-  		ssh -p $(SSH_PORT) $(REMOTE_USER)@$(HOST) "cd /var/www/$(PROJECT_NAME) && composer install --no-ansi --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader"; \
-  		ssh -p $(SSH_PORT) $(REMOTE_USER)@$(HOST) "rm -rf /var/www/$(PROJECT_NAME)/var/cache/prod"; \
-  		rm -rf public/assets; \
-  	fi
+		echo "Please provide REMOTE_USER, HOST and SSH_PORT as environment variables."; \
+		exit 1; \
+	fi
+	@set -e; \
+	trap 'rm -rf public/assets' EXIT; \
+	echo "Deploying $(PROJECT_NAME) to $(HOST)..."; \
+	$(PHP) bin/console asset-map:compile; \
+	rsync -e "ssh -p $(SSH_PORT) " --exclude-from "exclude-list" -avzh . $(REMOTE_USER)@$(HOST):/var/www/$(PROJECT_NAME) --delete; \
+	rsync -e "ssh -p $(SSH_PORT) " -avzh var/assets/ $(REMOTE_USER)@$(HOST):/var/www/$(PROJECT_NAME)/var/assets/ --delete; \
+	ssh -p $(SSH_PORT) $(REMOTE_USER)@$(HOST) "cd /var/www/$(PROJECT_NAME) \
+		&& composer install --no-ansi --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader \
+		&& sh scripts/check-env.sh \
+		&& rm -rf var/cache/prod"; \
+	echo "Deployed $(PROJECT_NAME) to $(HOST)."
