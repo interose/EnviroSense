@@ -2,15 +2,14 @@
 
 namespace App\Tests\Lib;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Lib\DewPointDto;
 use App\Lib\TimeToHumanReadable;
 use PHPUnit\Framework\TestCase;
 
 class SmallHelpersTest extends TestCase
 {
-    /**
-     * @dataProvider durations
-     */
+    #[DataProvider('durations')]
     public function testTimeToHumanReadable(int $secondsAgo, string $expected): void
     {
         $time = (new \DateTimeImmutable())->setTimestamp(time() - $secondsAgo);

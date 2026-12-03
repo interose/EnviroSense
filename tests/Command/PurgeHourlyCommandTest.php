@@ -18,8 +18,15 @@ class PurgeHourlyCommandTest extends KernelTestCase
         $this->db = static::getContainer()->get('doctrine')->getConnection();
         $this->tester = new CommandTester((new Application($kernel))->find('app:purge-hourly'));
 
+        // ts is the primary key: avoid NOW(), other tests insert power readings at NOW() as well
         $this->db->executeStatement('DELETE FROM power_hourly');
-        $this->db->executeStatement("INSERT INTO power_hourly (ts, value, scaler) VALUES (NOW() - INTERVAL 200 DAY, 1, 0), (NOW() - INTERVAL 100 DAY, 2, 0), (NOW(), 3, 0)");
+        $this->db->executeStatement("INSERT INTO power_hourly (ts, value, scaler) VALUES (NOW() - INTERVAL 200 DAY, 1, 0), (NOW() - INTERVAL 100 DAY, 2, 0), (NOW() - INTERVAL 1 HOUR, 3, 0)");
+    }
+
+    protected function tearDown(): void
+    {
+        $this->db->executeStatement('DELETE FROM power_hourly');
+        parent::tearDown();
     }
 
     public function testDryRunDeletesNothing(): void

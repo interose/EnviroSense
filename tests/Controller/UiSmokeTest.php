@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -43,9 +44,7 @@ class UiSmokeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
-    /**
-     * @dataProvider pages
-     */
+    #[DataProvider('pages')]
     public function testPageRenders(string $uri): void
     {
         $client = $this->loggedInClient();
@@ -66,9 +65,8 @@ class UiSmokeTest extends WebTestCase
 
     /**
      * Exactly the navigation item of the current page is highlighted.
-     *
-     * @dataProvider pages
      */
+    #[DataProvider('pages')]
     public function testNavigationHighlightsCurrentPage(string $uri): void
     {
         $client = $this->loggedInClient();
@@ -79,9 +77,7 @@ class UiSmokeTest extends WebTestCase
         $this->assertSame($uri, parse_url($active->attr('href'), PHP_URL_PATH));
     }
 
-    /**
-     * @dataProvider liveDataEndpoints
-     */
+    #[DataProvider('liveDataEndpoints')]
     public function testLiveDataEndpointReturnsJson(string $uri): void
     {
         $client = $this->loggedInClient();

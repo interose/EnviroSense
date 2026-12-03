@@ -2,6 +2,7 @@
 
 namespace App\Tests\Api;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * One happy path and the main error paths per ingestion endpoint.
  * The power endpoint is covered by ApiPowerTest.
@@ -165,9 +166,7 @@ class ApiIngestionTest extends ApiTestCase
         $this->assertEquals(['test_flow_temp' => '42.5', 'test_pump_on' => '1'], $rows);
     }
 
-    /**
-     * @dataProvider invalidHeaterPayloads
-     */
+    #[DataProvider('invalidHeaterPayloads')]
     public function testHeaterRejectsInvalidPayload(string $body): void
     {
         $this->post('/api/heater/add', $body);
@@ -183,9 +182,7 @@ class ApiIngestionTest extends ApiTestCase
         yield 'name too long' => [json_encode([str_repeat('x', 101) => 1])];
     }
 
-    /**
-     * @dataProvider jsonEndpoints
-     */
+    #[DataProvider('jsonEndpoints')]
     public function testInvalidJsonIsRejected(string $uri): void
     {
         $this->post($uri, 'this is not json');

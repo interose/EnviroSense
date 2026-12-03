@@ -2,6 +2,7 @@
 
 namespace App\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Lib\BatteryMonitor;
 use App\Lib\BatteryStatus;
 use PHPUnit\Framework\TestCase;
@@ -35,9 +36,7 @@ class BatteryMonitorTest extends TestCase
         $this->assertSame(BatteryStatus::OK, $status->status);
     }
 
-    /**
-     * @dataProvider laundryTimeline
-     */
+    #[DataProvider('laundryTimeline')]
     public function testLaundryDischargeIsDetectedInTime(string $now, string $expected): void
     {
         $now = new \DateTimeImmutable($now);

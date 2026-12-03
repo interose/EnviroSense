@@ -54,7 +54,10 @@ class ApiController extends AbstractController
     ): Response {
         try {
             $record = $parser->parse_sml_hexdata($request->getContent(), 'CRC16_X_25');
-            $values = $record['body']['vallist'];
+            $values = $record['body']['vallist'] ?? null;
+            if (!is_array($values)) {
+                throw new \Exception(sprintf('Could not parse SML data! Content was %s', $request->getContent()));
+            }
 
             $repoDaily = $em->getRepository(PowerDaily::class);
             $repoHourly = $em->getRepository(PowerHourly::class);

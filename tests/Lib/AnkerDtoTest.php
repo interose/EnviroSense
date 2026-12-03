@@ -2,6 +2,7 @@
 
 namespace App\Tests\Lib;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Lib\AnkerDailyDto;
 use App\Lib\AnkerHourlyDto;
 use PHPUnit\Framework\TestCase;
@@ -54,9 +55,8 @@ class AnkerDtoTest extends TestCase
 
     /**
      * Values like 0.29 are 28.999999999999996 after * 100 and must not be truncated to 28.
-     *
-     * @dataProvider floatEdgeCases
      */
+    #[DataProvider('floatEdgeCases')]
     public function testDailyValuesAreRoundedNotTruncated(float $input, int $expected): void
     {
         $fields = ['battery_discharge', 'home_usage', 'grid_to_home', 'solar_production', 'battery_charge', 'solar_to_grid',

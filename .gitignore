@@ -27,3 +27,4 @@
 .idea
 *.sql
 /.php-cs-fixer.cache
+/.phpunit.cache/
