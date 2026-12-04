@@ -28,6 +28,8 @@ class DashboardAdapter
         private \App\Repository\Solar\DailyRepository $solarDailyRepository,
         private \App\Repository\Solar\HourlyRepository $solarHourlyRepository,
         private \App\Repository\Photovoltaics\HourlyRepository $pvHourlyRepository,
+        private \App\Repository\Anker\HourlyRepository $ankerHourlyRepository,
+        private \App\Repository\Anker\DailyRepository $ankerDailyRepository,
     ) {
     }
 
@@ -77,6 +79,35 @@ class DashboardAdapter
         ], [
             'value' => number_format((float) $this->heatingSystemRepository->getLatestValueByProperty('gettempkoll'), 1, ',', '.'),
             'name' => 'collector',
+        ]];
+    }
+
+    /**
+     * Gets the latest reading of the Anker system (3 Solarbanks), and today's self-sufficiency.
+     * Empty before the first reading.
+     */
+    public function getActualBatteryValues(): array
+    {
+        $latest = $this->ankerHourlyRepository->getLatest();
+        if (null === $latest) {
+            return [];
+        }
+
+        $today = $this->ankerDailyRepository->getToday();
+        $selfSufficiency = $today && $today['home_usage'] > 0 ? round((1 - $today['grid_to_home'] / $today['home_usage']) * 100) : 0;
+
+        return [[
+            'value' => $latest['solar_power'],
+            'name' => 'solar',
+            'unit' => 'W',
+        ], [
+            'value' => $latest['battery_soc'],
+            'name' => 'charged',
+            'unit' => '%',
+        ], [
+            'value' => $selfSufficiency,
+            'name' => 'self-sufficient',
+            'unit' => '%',
         ]];
     }
 

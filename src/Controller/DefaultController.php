@@ -25,6 +25,7 @@ class DefaultController extends AbstractController
             'gas' => $adapter->getActualGasValues(),
             'solar' => $adapter->getActualSolarValues(),
             'pv' => $adapter->getActualPvValues(),
+            'battery' => $adapter->getActualBatteryValues(),
             'dewPointSensor' => $adapter->getLatestDewPointSensorValue(),
         ]);
     }

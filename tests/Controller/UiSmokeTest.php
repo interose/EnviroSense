@@ -125,6 +125,31 @@ class UiSmokeTest extends WebTestCase
         }
     }
 
+    public function testDashboardShowsBatteryTilesOnlyWithReadings(): void
+    {
+        $client = $this->loggedInClient();
+        $db = static::getContainer()->get('doctrine')->getConnection();
+        $db->executeStatement('DELETE FROM anker_hourly');
+        $db->executeStatement('DELETE FROM anker_daily WHERE date = CURDATE()');
+
+        try {
+            $client->request('GET', '/');
+            $this->assertSelectorNotExists('.dashboard-item-description:contains("Charged")');
+
+            $db->executeStatement('INSERT INTO anker_hourly (ts, solar_power, home_load, battery_charge_power, battery_discharge_power, grid_to_home, solar_to_grid, battery_soc, battery_energy) VALUES (NOW(), 321, 0, 0, 0, 0, 0, 57, 0)');
+            $db->executeStatement('INSERT INTO anker_daily (date, battery_discharge, home_usage, grid_to_home, solar_production, battery_charge, solar_to_grid, battery_percentage, solar_percentage) VALUES (CURDATE(), 0, 400, 100, 0, 0, 0, 0, 0)');
+            $crawler = $client->request('GET', '/');
+
+            $tiles = $crawler->filter('.dashboard-item')->each(fn ($tile) => preg_replace('/\s+/', ' ', trim($tile->text())));
+            $this->assertContains('321 W Solar', $tiles);
+            $this->assertContains('57 % Charged', $tiles);
+            $this->assertContains('75 % Self-sufficient', $tiles);
+        } finally {
+            $db->executeStatement('DELETE FROM anker_hourly');
+            $db->executeStatement('DELETE FROM anker_daily WHERE date = CURDATE()');
+        }
+    }
+
     public function testManifest(): void
     {
         $client = static::createClient();
