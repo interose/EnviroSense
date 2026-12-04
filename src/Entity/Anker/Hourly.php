@@ -6,98 +6,122 @@ use App\Repository\Anker\HourlyRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * One reading of the whole PV system (3 Solarbank 2 Pro, combiner box, smart meter), about every 15 minutes.
+ * The power values roughly balance: solar + discharge + grid_to_home = home_load + charge + solar_to_grid.
+ */
 #[ORM\Entity(repositoryClass: HourlyRepository::class), ORM\Table(name: 'anker_hourly')]
 class Hourly
 {
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, unique: true)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $ts = null;
 
-    #[ORM\Column(length: 10)]
-    private ?string $powerUnit = null;
-
+    /** total PV output (W) */
     #[ORM\Column]
-    private ?int $solarPower1 = null;
+    private ?int $solarPower = null;
 
+    /** power going to the house (W) */
     #[ORM\Column]
-    private ?int $solarPower2 = null;
+    private ?int $homeLoad = null;
 
+    /** into the batteries (W) */
     #[ORM\Column]
-    private ?int $solarPower3 = null;
+    private ?int $batteryChargePower = null;
 
+    /** out of the batteries (W) */
     #[ORM\Column]
-    private ?int $solarPower4 = null;
+    private ?int $batteryDischargePower = null;
 
+    /** bought from the grid (W) */
+    #[ORM\Column]
+    private ?int $gridToHome = null;
+
+    /** fed into the grid (W) */
+    #[ORM\Column]
+    private ?int $solarToGrid = null;
+
+    /** charge level of all batteries (%) */
     #[ORM\Column]
     private ?int $batterySoc = null;
 
+    /** stored energy of all batteries (Wh) */
     #[ORM\Column]
     private ?int $batteryEnergy = null;
-
-    #[ORM\Column]
-    private ?int $chargingPower = null;
 
     public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }
 
-    public function getPowerUnit(): ?string
+    public function getSolarPower(): ?int
     {
-        return $this->powerUnit;
+        return $this->solarPower;
     }
 
-    public function setPowerUnit(string $powerUnit): static
+    public function setSolarPower(int $solarPower): static
     {
-        $this->powerUnit = $powerUnit;
+        $this->solarPower = $solarPower;
 
         return $this;
     }
 
-    public function getSolarPower1(): ?int
+    public function getHomeLoad(): ?int
     {
-        return $this->solarPower1;
+        return $this->homeLoad;
     }
 
-    public function setSolarPower1(int $solarPower1): static
+    public function setHomeLoad(int $homeLoad): static
     {
-        $this->solarPower1 = $solarPower1;
+        $this->homeLoad = $homeLoad;
 
         return $this;
     }
 
-    public function getSolarPower2(): ?int
+    public function getBatteryChargePower(): ?int
     {
-        return $this->solarPower2;
+        return $this->batteryChargePower;
     }
 
-    public function setSolarPower2(int $solarPower2): static
+    public function setBatteryChargePower(int $batteryChargePower): static
     {
-        $this->solarPower2 = $solarPower2;
+        $this->batteryChargePower = $batteryChargePower;
 
         return $this;
     }
 
-    public function getSolarPower3(): ?int
+    public function getBatteryDischargePower(): ?int
     {
-        return $this->solarPower3;
+        return $this->batteryDischargePower;
     }
 
-    public function setSolarPower3(int $solarPower3): static
+    public function setBatteryDischargePower(int $batteryDischargePower): static
     {
-        $this->solarPower3 = $solarPower3;
+        $this->batteryDischargePower = $batteryDischargePower;
 
         return $this;
     }
 
-    public function getSolarPower4(): ?int
+    public function getGridToHome(): ?int
     {
-        return $this->solarPower4;
+        return $this->gridToHome;
     }
 
-    public function setSolarPower4(int $solarPower4): static
+    public function setGridToHome(int $gridToHome): static
     {
-        $this->solarPower4 = $solarPower4;
+        $this->gridToHome = $gridToHome;
+
+        return $this;
+    }
+
+    public function getSolarToGrid(): ?int
+    {
+        return $this->solarToGrid;
+    }
+
+    public function setSolarToGrid(int $solarToGrid): static
+    {
+        $this->solarToGrid = $solarToGrid;
 
         return $this;
     }
@@ -122,18 +146,6 @@ class Hourly
     public function setBatteryEnergy(int $batteryEnergy): static
     {
         $this->batteryEnergy = $batteryEnergy;
-
-        return $this;
-    }
-
-    public function getChargingPower(): ?int
-    {
-        return $this->chargingPower;
-    }
-
-    public function setChargingPower(int $chargingPower): static
-    {
-        $this->chargingPower = $chargingPower;
 
         return $this;
     }

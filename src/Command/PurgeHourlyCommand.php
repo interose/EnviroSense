@@ -29,6 +29,7 @@ class PurgeHourlyCommand extends Command
         $this
             ->addOption('days', 'd', InputOption::VALUE_OPTIONAL, 'Number of days to keep', 90)
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Show what would be deleted without actually deleting')
+            ->addOption('table', 't', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only purge these tables (e.g. anker_hourly), default: all')
         ;
     }
 
@@ -37,6 +38,7 @@ class PurgeHourlyCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $days = (int) $input->getOption('days');
         $dryRun = $input->getOption('dry-run');
+        $tables = $input->getOption('table');
 
         $io->title('Data Purge Command');
         $io->info(sprintf('Purging data older than %d days', $days));
@@ -54,6 +56,10 @@ class PurgeHourlyCommand extends Command
             }
 
             $tableName = $repository->getTableName();
+            if ($tables && !in_array($tableName, $tables, true)) {
+                continue;
+            }
+
             $io->section("Processing table: {$tableName}");
 
             try {
@@ -70,6 +76,12 @@ class PurgeHourlyCommand extends Command
             } catch (\Exception $e) {
                 $io->error(sprintf('Error processing %s: %s', $tableName, $e->getMessage()));
             }
+        }
+
+        if ($tables && 0 === $processedTables) {
+            $io->error(sprintf('No hourly table matches: %s', implode(', ', $tables)));
+
+            return Command::FAILURE;
         }
 
         $io->newLine();
