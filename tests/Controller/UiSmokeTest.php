@@ -58,6 +58,7 @@ class UiSmokeTest extends WebTestCase
         yield ['/'];
         yield ['/power'];
         yield ['/photovoltaics'];
+        yield ['/anker'];
         yield ['/gas'];
         yield ['/solar'];
         yield ['/sensors'];
@@ -91,8 +92,37 @@ class UiSmokeTest extends WebTestCase
     {
         yield ['/power/current'];
         yield ['/photovoltaics/current'];
+        yield ['/anker/current'];
         yield ['/gas/current'];
         yield ['/solar/current'];
+    }
+
+    public function testAnkerPageShowsLatestReadingAndToday(): void
+    {
+        $client = $this->loggedInClient();
+        $db = static::getContainer()->get('doctrine')->getConnection();
+        $db->executeStatement('DELETE FROM anker_hourly');
+        $db->executeStatement('DELETE FROM anker_daily WHERE date = CURDATE()');
+        $db->executeStatement('INSERT INTO anker_hourly (ts, solar_power, home_load, battery_charge_power, battery_discharge_power, grid_to_home, solar_to_grid, battery_soc, battery_energy) VALUES (NOW() - INTERVAL 5 MINUTE, 1234, 456, 0, 0, 0, 778, 64, 4300)');
+        $db->executeStatement('INSERT INTO anker_daily (date, battery_discharge, home_usage, grid_to_home, solar_production, battery_charge, solar_to_grid, battery_percentage, solar_percentage, solar_to_home, battery_to_home, grid_to_battery) VALUES (CURDATE(), 300, 600, 60, 800, 400, 160, 0, 0, 240, 300, 0)');
+
+        try {
+            $crawler = $client->request('GET', '/anker');
+
+            $this->assertResponseIsSuccessful();
+            $tiles = $crawler->filter('.dashboard-item')->each(fn ($tile) => preg_replace('/\s+/', ' ', trim($tile->text())));
+            $this->assertSame(['1234 W Solar', '456 W House', '64 % Battery', '778 W To grid'], $tiles);
+            $this->assertSelectorTextContains('.anker-as-of', '4,3 kWh stored · as of');
+            $this->assertSelectorTextContains('.anker-autarky', '90 % self-sufficient');
+
+            $client->request('GET', '/anker/current');
+            $series = json_decode($client->getResponse()->getContent(), true)['series'];
+            $this->assertCount(1, $series);
+            $this->assertEquals(1234, $series[0]['solar_power']);
+        } finally {
+            $db->executeStatement('DELETE FROM anker_hourly');
+            $db->executeStatement('DELETE FROM anker_daily WHERE date = CURDATE()');
+        }
     }
 
     public function testManifest(): void

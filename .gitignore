@@ -23,3 +23,6 @@
 *.sql
 /.php-cs-fixer.cache
 /.phpunit.cache/
+
+# Playwright MCP screenshots, snapshots and console logs
+/.playwright-mcp/
