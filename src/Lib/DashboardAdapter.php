@@ -84,14 +84,11 @@ class DashboardAdapter
 
     /**
      * Gets the latest reading of the Anker system (3 Solarbanks), and today's self-sufficiency.
-     * Empty before the first reading.
+     * Shows 0 before the first reading.
      */
     public function getActualBatteryValues(): array
     {
-        $latest = $this->ankerHourlyRepository->getLatest();
-        if (null === $latest) {
-            return [];
-        }
+        $latest = $this->ankerHourlyRepository->getLatest() ?? ['solar_power' => 0, 'battery_soc' => 0];
 
         $today = $this->ankerDailyRepository->getToday();
         $selfSufficiency = $today && $today['home_usage'] > 0 ? round((1 - $today['grid_to_home'] / $today['home_usage']) * 100) : 0;
