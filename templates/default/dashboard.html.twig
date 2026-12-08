@@ -10,6 +10,10 @@
     {% include 'default/_dashboardItem.html.twig' with { 'colCount': 4, 'value': power.2.value, 'unit': power.2.unit, 'description' : power.2.name, 'type': 'power' } %}
 
     {% include 'default/_dashboardItem.html.twig' with { 'colCount': 12, 'value': power.3.value, 'unit': power.3.unit, 'description' : power.3.name, 'type': 'power' } %}
+
+    {% for sensor in battery %}
+        {% include 'default/_dashboardItem.html.twig' with { 'colCount': 4, 'value': sensor.value, 'unit': sensor.unit, 'description' : sensor.name, 'type': 'battery' } %}
+    {% endfor %}
 </div>
 
 {% endblock %}
