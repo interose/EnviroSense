@@ -69,7 +69,7 @@ SQL;
         $query = $this->createQueryBuilder('p')
             ->andWhere('p.ts > :val')
             ->setParameter('val', $now->format('Y-m-d H:i:s'))
-            ->orderBy('p.ts', 'ASC')
+            ->orderBy('p.ts', \SortDirection::Ascending)
             ->getQuery()
         ;
 
@@ -81,7 +81,7 @@ SQL;
         $query = $this->createQueryBuilder('s')
             ->andWhere('s.mac = :mac')
             ->setParameter('mac', Sensor::DEWPOINT_SENSOR_MAC)
-            ->orderBy('s.ts', 'DESC')
+            ->orderBy('s.ts', \SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery();
 
@@ -98,11 +98,70 @@ SQL;
             ->setParameter('val', $now->format('Y-m-d H:i:s'))
             ->andWhere('p.mac = :mac')
             ->setParameter('mac', Sensor::DEWPOINT_SENSOR_MAC)
-            ->orderBy('p.ts', 'ASC')
+            ->orderBy('p.ts', \SortDirection::Ascending)
             ->getQuery()
         ;
 
         return $query->getResult(AbstractQuery::HYDRATE_ARRAY);
 
+    }
+
+    /**
+     * Battery voltage readings of one sensor in ascending order.
+     *
+     * @return list<array{ts: \DateTimeImmutable, v: float}>
+     *
+     * @throws Exception
+     */
+    public function getVoltageSeries(string $mac, \DateTimeInterface $since, \DateTimeInterface $until): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = <<<SQL
+SELECT ts, JSON_EXTRACT(payload, '$.v') AS v
+FROM sensor
+WHERE mac = :mac AND ts > :since AND ts <= :until AND JSON_EXTRACT(payload, '$.v') IS NOT NULL
+ORDER BY ts ASC
+SQL;
+
+        $rows = $conn->executeQuery($sql, [
+            'mac' => $mac,
+            'since' => $since->format('Y-m-d H:i:s'),
+            'until' => $until->format('Y-m-d H:i:s'),
+        ])->fetchAllAssociative();
+
+        return array_map(static fn (array $row) => [
+            'ts' => new \DateTimeImmutable($row['ts']),
+            'v' => (float) $row['v'],
+        ], $rows);
+    }
+
+    /**
+     * Timestamps of the most recent readings of one sensor (newest first).
+     *
+     * @return list<\DateTimeImmutable>
+     *
+     * @throws Exception
+     */
+    public function getLastTimestamps(string $mac, \DateTimeInterface $until, int $limit = 2): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $sql = sprintf('SELECT ts FROM sensor WHERE mac = :mac AND ts <= :until ORDER BY ts DESC LIMIT %d', $limit);
+
+        $rows = $conn->executeQuery($sql, [
+            'mac' => $mac,
+            'until' => $until->format('Y-m-d H:i:s'),
+        ])->fetchFirstColumn();
+
+        return array_map(static fn (string $ts) => new \DateTimeImmutable($ts), $rows);
+    }
+
+    /**
+     * The database clock, which is what sensor.ts is written with (NOW()).
+     *
+     * @throws Exception
+     */
+    public function getDatabaseNow(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable($this->getEntityManager()->getConnection()->fetchOne('SELECT NOW()'));
     }
 }

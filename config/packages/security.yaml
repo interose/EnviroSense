@@ -10,7 +10,8 @@ security:
                 property: username
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
         main:
             lazy: true
@@ -27,6 +28,8 @@ security:
                 path: app_logout
             custom_authenticators:
                 - App\Security\ApiTokenAuthenticator
+                # only active in the dev environment when DEV_AUTO_LOGIN_USER is set
+                - App\Security\DevAutoLoginAuthenticator
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

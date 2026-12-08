@@ -109,12 +109,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @see UserInterface
+     * Empty since no temporary credentials are stored on the user.
+     * Still required by UserInterface on Symfony 7; remove it with Symfony 8.
      */
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // If you store any temporary, sensitive data on the user, clear it here
-        // $this->plainPassword = null;
     }
 
     /**

@@ -3,7 +3,6 @@
 namespace App\Repository\Anker;
 
 use App\Entity\Anker\Hourly;
-use App\Lib\AnkerHourlyDto;
 use App\Repository\HourlyDataRepositoryInterface;
 use App\Repository\HourlyDataRepositoryTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -23,24 +22,29 @@ class HourlyRepository extends ServiceEntityRepository implements HourlyDataRepo
     }
 
     /**
+     * The newest reading, or null when the table is empty.
+     *
      * @throws Exception
      */
-    public function add(AnkerHourlyDto $obj)
+    public function getLatest(): ?array
     {
-        $conn = $this->getEntityManager()->getConnection();
+        $sql = 'SELECT * FROM anker_hourly ORDER BY ts DESC LIMIT 1';
+
+        return $this->getEntityManager()->getConnection()->fetchAssociative($sql) ?: null;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function getLastHours(int $hours = 24): array
+    {
         $sql = <<<SQL
-INSERT INTO anker_hourly (ts, power_unit, solar_power1, solar_power2, solar_power3, solar_power4, battery_soc, battery_energy, charging_power)
-VALUES (NOW(), :power_unit, :solar_power1, :solar_power2, :solar_power3, :solar_power4, :battery_soc, :battery_energy, :charging_power)
+SELECT UNIX_TIMESTAMP(ts) AS timestamp, solar_power, home_load, battery_soc
+FROM anker_hourly
+WHERE ts > DATE_SUB(NOW(), INTERVAL :hours HOUR)
+ORDER BY ts ASC
 SQL;
-        $conn->executeStatement($sql, [
-            'power_unit' => $obj->powerUnit,
-            'solar_power1' => $obj->solarPower1,
-            'solar_power2' => $obj->solarPower2,
-            'solar_power3' => $obj->solarPower3,
-            'solar_power4' => $obj->solarPower4,
-            'battery_soc' => $obj->batterySoc,
-            'battery_energy' => $obj->batteryEnergy,
-            'charging_power' => $obj->chargingPower,
-        ]);
+
+        return $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, ['hours' => $hours]);
     }
 }

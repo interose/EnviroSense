@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 class Hourly
 {
     #[ORM\Id]
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $ts = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $ts = null;
 
     #[ORM\Column]
     private ?int $value = null;
@@ -19,7 +19,7 @@ class Hourly
     #[ORM\Column]
     private ?int $scaler = null;
 
-    public function getTs(): ?\DateTimeInterface
+    public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }

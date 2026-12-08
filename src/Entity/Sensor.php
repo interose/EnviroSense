@@ -16,8 +16,8 @@ class Sensor
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $ts = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $ts = null;
 
     #[ORM\Column(length: 255)]
     private ?string $mac = null;
@@ -30,12 +30,12 @@ class Sensor
         return $this->id;
     }
 
-    public function getTs(): ?\DateTimeInterface
+    public function getTs(): ?\DateTimeImmutable
     {
         return $this->ts;
     }
 
-    public function setTs(\DateTimeInterface $ts): self
+    public function setTs(\DateTimeImmutable $ts): self
     {
         $this->ts = $ts;
 

@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% set colorSolar = '#f1c34c' %}
+{% set colorBattery = '#8bbc21' %}
+{% set colorGrid = '#77a1e5' %}
+{% set colorHome = '#e0e0e0' %}
+
+{% macro flowBar(label, total, parts) %}
+    <div class="anker-flow-row">
+        <div class="anker-flow-label">
+            <span>{{ label }}</span>
+            <span>{{ total|number_format(1, ',', '.') }} <small>kWh</small></span>
+        </div>
+        <div class="anker-flow-bar">
+            {% for part in parts|filter(p => total > 0 and p.value > 0) %}
+                <div style="width: {{ part.value / total * 100 }}%; background-color: {{ part.color }}"></div>
+            {% endfor %}
+        </div>
+        <div class="anker-flow-legend">
+            {% for part in parts %}
+                <span style="color: {{ part.color }}">{{ part.name }} {{ part.value|number_format(1, ',', '.') }}</span>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% block body %}
+<div
+    data-controller="anker-chart"
+    data-anker-chart-current-url-value="{{ path('app_anker_current') }}"
+    data-anker-chart-colors-value="{{ {solar: colorSolar, battery: colorBattery, grid: colorGrid, home: colorHome}|json_encode|e('html_attr') }}"
+    data-anker-chart-last-days-value="{{ lastDays|json_encode|e('html_attr') }}"
+    data-anker-chart-last-months-value="{{ lastMonths|json_encode|e('html_attr') }}"
+    data-anker-chart-last-years-value="{{ lastYears|json_encode|e('html_attr') }}"
+>
+    {% include 'default/_loadingOverlay.html.twig' with { controller: 'anker-chart' } %}
+
+    <div class="row g-1 mt-2">
+        {% if latest %}
+            {% include 'default/_dashboardItem.html.twig' with { colCount: 6, value: latest.solar_power, unit: 'W', description: 'Solar', color: colorSolar } %}
+            {% include 'default/_dashboardItem.html.twig' with { colCount: 6, value: latest.home_load, unit: 'W', description: 'House', color: colorHome } %}
+            {% include 'default/_dashboardItem.html.twig' with { colCount: 6, value: latest.battery_soc, unit: '%', description: 'Battery', color: colorBattery } %}
+            {% if latest.solar_to_grid > 0 %}
+                {% include 'default/_dashboardItem.html.twig' with { colCount: 6, value: latest.solar_to_grid, unit: 'W', description: 'To grid', color: colorGrid } %}
+            {% else %}
+                {% include 'default/_dashboardItem.html.twig' with { colCount: 6, value: latest.grid_to_home, unit: 'W', description: 'From grid', color: colorGrid } %}
+            {% endif %}
+            <p class="col-12 anker-as-of {{ latestIsOld ? 'old' }}">
+                {{ (latest.battery_energy / 1000)|number_format(1, ',', '.') }} kWh stored ·
+                {{ latestIsOld ? 'no new reading since' : 'as of' }} {{ latest.ts|date('d.m. H:i') }}
+            </p>
+        {% else %}
+            <p class="col-12 anker-as-of old">No readings yet</p>
+        {% endif %}
+    </div>
+
+    <div class="row g-1">
+        {% if today %}
+        <div class="chart-wrapper mb-3 pb-2">
+            <h2>Today <small>in kWh</small>
+                {% if today.home_usage > 0 %}
+                    <span class="anker-autarky">{{ ((1 - today.grid_to_home / today.home_usage) * 100)|round }} % self-sufficient</span>
+                {% endif %}
+            </h2>
+            {{ _self.flowBar('Solar produced', today.solar_production, [
+                { name: 'House', value: today.solar_to_home, color: colorHome },
+                { name: 'Battery', value: today.solar_to_battery, color: colorBattery },
+                { name: 'Grid', value: today.solar_to_grid, color: colorGrid },
+            ]) }}
+            {{ _self.flowBar('House used', today.home_usage, [
+                { name: 'Solar', value: today.solar_to_home, color: colorSolar },
+                { name: 'Battery', value: today.battery_to_home, color: colorBattery },
+                { name: 'Grid', value: today.grid_to_home, color: colorGrid },
+            ]) }}
+        </div>
+        {% endif %}
+
+        <div class="chart-wrapper mb-3">
+            <h2>Last 24 Hours <small>in W and %</small></h2>
+            <div data-anker-chart-target="chartCurrent" class="chart-container"></div>
+        </div>
+
+        <div class="chart-wrapper mb-3">
+            <h2>Last Days <small>house supply in kWh</small></h2>
+            <div data-anker-chart-target="chartLastDays" class="chart-container"></div>
+        </div>
+
+        <div class="chart-wrapper mb-3">
+            <h2>Last Months <small>house supply in kWh</small></h2>
+            <div data-anker-chart-target="chartLastMonths" class="chart-container"></div>
+        </div>
+
+        <div class="chart-wrapper mb-3">
+            <h2>Last Years <small>house supply in kWh</small></h2>
+            <div data-anker-chart-target="chartLastYears" class="chart-container"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

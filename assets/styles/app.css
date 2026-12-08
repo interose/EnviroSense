@@ -138,3 +138,44 @@ body, html {
     background-color: transparent;
     color: #fff;
 }
+/* Anker */
+.anker-as-of {
+    color: #666666;
+    font-size: .7rem;
+    text-align: right;
+    margin: 0 0 .5rem;
+}
+.anker-as-of.old {
+    color: #ed561b;
+}
+.anker-autarky {
+    float: right;
+    color: #8bbc21;
+    font-size: .8rem;
+    line-height: 1.5rem;
+}
+.anker-flow-row {
+    margin: .25rem .5rem .75rem;
+}
+.anker-flow-label {
+    display: flex;
+    justify-content: space-between;
+    color: #fff;
+    font-size: .8rem;
+}
+.anker-flow-label small {
+    color: #666666;
+}
+.anker-flow-bar {
+    display: flex;
+    height: 10px;
+    margin: .25rem 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: rgb(48,48,48);
+}
+.anker-flow-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: .65rem;
+}

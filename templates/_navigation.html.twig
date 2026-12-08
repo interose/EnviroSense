@@ -1,6 +1,6 @@
 <nav class="navbar fixed-bottom navbar-expand navbar-dark bg-dark ps-0 pt-0 pb-0">
     <ul class="navbar-nav mr-auto">
-        <li class="nav-item {% if app.request.get('_route') == 'app_dashboard' %}active{% endif %}">
+        <li class="nav-item {% if app.current_route == 'app_dashboard' %}active{% endif %}">
         <a class="nav-link" href="{{ path('app_dashboard') }}">
             <div class="icon-wrapper">
                 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="30.3037" height="28.812">
@@ -10,7 +10,7 @@
             <span>Home</span>
         </a>
         </li>
-        <li class="nav-item {% if app.request.get('_route') == 'app_power' %}active{% endif %}">
+        <li class="nav-item {% if app.current_route == 'app_power' %}active{% endif %}">
         <a class="nav-link" href="{{ path('app_power') }}">
             <div class="icon-wrapper">
                 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="35.2803" height="23.626">
@@ -21,7 +21,7 @@
         </a>
         </li>
 
-{#        <li class="nav-item {% if app.request.get('_route') == 'app_photovoltaics' %}active{% endif %}">#}
+{#        <li class="nav-item {% if app.current_route == 'app_photovoltaics' %}active{% endif %}">#}
 {#        <a class="nav-link" href="{{ path('app_photovoltaics') }}">#}
 {#            <div class="icon-wrapper">#}
 {#                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="27.46" height="27.5615">#}

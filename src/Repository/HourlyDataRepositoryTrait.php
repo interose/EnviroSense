@@ -8,8 +8,7 @@ trait HourlyDataRepositoryTrait
 {
     public function purgeOldData(int $days): int
     {
-        $cutoffDate = new \DateTime();
-        $cutoffDate->modify("-{$days} days");
+        $cutoffDate = new \DateTimeImmutable("-{$days} days");
 
         return $this->createQueryBuilder('e')
             ->delete()
@@ -21,8 +20,7 @@ trait HourlyDataRepositoryTrait
 
     public function countOldRecords(int $days): int
     {
-        $cutoffDate = new \DateTime();
-        $cutoffDate->modify("-{$days} days");
+        $cutoffDate = new \DateTimeImmutable("-{$days} days");
 
         return (int) $this->createQueryBuilder('e')
             ->select('COUNT(e.ts)')

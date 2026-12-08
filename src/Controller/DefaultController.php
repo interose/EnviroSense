@@ -91,6 +91,31 @@ class DefaultController extends AbstractController
         ]);
     }
 
+    #[Route('/anker', name: 'app_anker')]
+    public function ankerAction(EntityManagerInterface $em): Response
+    {
+        $daily = $em->getRepository(\App\Entity\Anker\Daily::class);
+        $latest = $em->getRepository(\App\Entity\Anker\Hourly::class)->getLatest();
+
+        return $this->render('default/anker.html.twig', [
+            'latest' => $latest,
+            // the Python script writes about every 15 minutes
+            'latestIsOld' => null !== $latest && new \DateTimeImmutable($latest['ts']) < new \DateTimeImmutable('-40 minutes'),
+            'today' => $daily->getToday(),
+            'lastDays' => $daily->getLastDays(),
+            'lastMonths' => $daily->getLastMonths(),
+            'lastYears' => $daily->getYears(),
+        ]);
+    }
+
+    #[Route('/anker/current', name: 'app_anker_current')]
+    public function ankerCurrentAction(EntityManagerInterface $em): Response
+    {
+        return $this->json([
+            'series' => $em->getRepository(\App\Entity\Anker\Hourly::class)->getLastHours(24),
+        ]);
+    }
+
     #[Route('/gas', name: 'app_gas')]
     public function gasAction(EntityManagerInterface $em): Response
     {
